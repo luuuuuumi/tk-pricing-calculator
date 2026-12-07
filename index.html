@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>跨境助手 · TK 藏价计算器（四站结算单反推版）</title>
+<style>
+:root{
+  --ink:#12211f; --ink2:#334743; --muted:#6f807c; --line:#dfe7e4; --bg:#f3f6f5;
+  --brand:#0e3b3a; --brand2:#0f5250; --teal:#12a594; --teal-d:#0d8a7c;
+  --input:#fff8e3; --inputb:#e6c661; --purple:#efe9fb; --purple-b:#c9b8ee;
+  --warn:#b4462f; --ok:#0d8a7c;
+  --shadow:0 1px 2px rgba(18,33,31,.06), 0 8px 24px -12px rgba(18,33,31,.18);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink); overflow-x:hidden;
+  font-family:"Microsoft YaHei","PingFang SC","Helvetica Neue",Arial,sans-serif;
+  font-size:14px; line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+.num{font-variant-numeric:tabular-nums; font-feature-settings:"tnum" 1}
+
+/* ---------- header ---------- */
+.top{background:linear-gradient(135deg,#0b2f2e 0%,#0e3b3a 45%,#11514e 100%); color:#eaf5f2}
+.top .wrap{display:flex; align-items:flex-end; justify-content:space-between; gap:16px; padding:22px 20px 20px}
+.top .wrap>div:first-child{min-width:0}
+.brandline{display:flex; align-items:center; gap:10px; font-size:12px; letter-spacing:.14em; color:#8fc9bf; text-transform:uppercase}
+.brandline i{display:inline-block; width:22px; height:2px; background:#12a594}
+h1{margin:8px 0 6px; font-size:23px; font-weight:700; letter-spacing:.5px}
+h1 span{color:#7fd8c8; font-weight:400; font-size:16px; margin-left:8px}
+.sub{font-size:12.5px; color:#9dc3bc}
+.stamp{font-size:11.5px; color:#9dc3bc; text-align:right; line-height:1.7; white-space:nowrap}
+.stamp b{color:#eaf5f2; font-weight:600}
+
+/* ---------- layout ---------- */
+.wrap{max-width:1200px; margin:0 auto; padding:0 20px}
+main{padding:18px 0 40px}
+.tabs{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:-16px 0 16px; background:#fff; padding:8px; border-radius:14px; box-shadow:var(--shadow); position:relative; z-index:2}
+.tab{border:0; background:transparent; border-radius:10px; padding:11px 8px; cursor:pointer; color:var(--ink2); font-family:inherit; font-size:14px; font-weight:600; display:flex; flex-direction:column; align-items:center; gap:2px; transition:.15s}
+.tab small{font-size:11px; font-weight:400; color:var(--muted); letter-spacing:.04em}
+.tab:hover{background:#f3f8f7}
+.tab.on{background:var(--brand); color:#fff}
+.tab.on small{color:#8fc9bf}
+.grid{display:grid; grid-template-columns:376px minmax(0,1fr); gap:16px; align-items:start}
+.grid>*{min-width:0}
+
+/* ---------- cards ---------- */
+.card{background:#fff; border-radius:14px; box-shadow:var(--shadow); border:1px solid #eaf0ee; overflow:hidden}
+.card-h{display:flex; align-items:center; gap:8px; padding:12px 16px; border-bottom:1px solid var(--line); font-weight:700; font-size:13.5px; background:#fbfdfc}
+.card-h .step{display:inline-flex; width:18px; height:18px; border-radius:50%; background:var(--brand); color:#fff; font-size:11px; align-items:center; justify-content:center; font-weight:600}
+.card-h em{margin-left:auto; font-style:normal; font-size:11.5px; color:var(--muted); font-weight:400}
+.card-b{padding:14px 16px}
+
+/* ---------- inputs ---------- */
+.field{margin-bottom:12px; min-width:0}
+.field:last-child{margin-bottom:0}
+.field label{display:block; font-size:12.5px; color:var(--ink2); margin-bottom:5px; font-weight:600}
+.field label .u{color:var(--muted); font-weight:400; margin-left:4px}
+.ibox{display:flex; align-items:center; min-width:0; background:var(--input); border:1px solid var(--inputb); border-radius:9px; padding:0 10px; height:44px; transition:.15s}
+.ibox:focus-within{border-color:var(--teal); box-shadow:0 0 0 3px rgba(18,165,148,.13)}
+.ibox span{color:#9a7b1e; font-size:13px; font-weight:600; min-width:16px}
+.ibox input{flex:1; min-width:0; border:0; background:transparent; outline:none; font-family:inherit; font-size:19px; font-weight:700; color:#3a2f0b; text-align:right; padding:0 4px; font-variant-numeric:tabular-nums}
+.ibox .suf{color:#9a7b1e; font-size:12.5px; font-weight:600; min-width:auto}
+.two{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px}
+select{width:100%; height:40px; border:1px solid var(--line); border-radius:9px; background:#fff; font-family:inherit; font-size:13px; color:var(--ink); padding:0 8px; outline:none}
+select:focus{border-color:var(--teal)}
+.zonerow{display:flex; align-items:center; gap:8px; margin-top:14px; padding-top:13px; border-top:1px dashed var(--line)}
+.zonerow b{font-size:12.5px; font-weight:600; white-space:nowrap; color:var(--ink2)}
+.zonerow .tip{font-size:11px; color:var(--muted); margin-left:auto; white-space:nowrap}
+.note{font-size:11.5px; color:var(--muted); line-height:1.7; margin-top:12px; padding-top:11px; border-top:1px dashed var(--line)}
+.note b{color:var(--warn); font-weight:600}
+.rgrid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px}
+.rgrid .pf{padding:6px 9px 5px; background:#fffdf7; border-color:#efe3c4}
+.rgrid .pf label{color:#8a7b55; font-size:10.5px}
+.rgrid .pf input{border-bottom-color:#e4d3a6; font-size:13.5px; height:24px}
+.feesBox{margin-top:10px; border-top:1px dashed #dfe9e6; padding-top:9px}
+.feesHead{display:flex; align-items:center; gap:8px; font-size:10.5px; color:#7c8f8b; font-weight:600; margin-bottom:7px}
+.mini{margin-left:auto; border:1px solid #cfe0db; background:#fff; border-radius:6px; font-size:10.5px; padding:2px 7px; cursor:pointer; font-family:inherit; color:#0d7a6e}
+.mini:hover{background:#f0faf7}
+.frow{display:grid; grid-template-columns:1fr 60px 12px 16px; gap:6px; align-items:center; margin-bottom:5px}
+.frow input{height:26px; border:1px solid #e6efec; border-radius:6px; font-family:inherit; font-size:11.5px; padding:0 6px; background:#fff; outline:none; font-variant-numeric:tabular-nums; min-width:0}
+.frow input:focus{border-color:var(--teal)}
+.fname{color:#334743}
+.frate{text-align:right; font-weight:700; color:#12211f}
+.frow span{font-size:10.5px; color:#8fa09c}
+.fdel{border:0; background:transparent; color:#c3d2ce; font-size:15px; line-height:1; cursor:pointer; padding:0}
+.fdel:hover{color:#b4462f}
+.fempty{font-size:10.5px; color:#a7b7b3; padding:2px 0 4px}
+.rhint{font-size:10.5px; color:#9aaba7; margin:8px 0 2px; line-height:1.6}
+#rateSum{margin-left:auto; font-weight:600; color:#0d7a6e}
+.quickrow{margin-top:14px; background:#f7fbfa; border:1px solid #e4efec; border-radius:10px; padding:9px 10px 8px}
+.qhead{display:flex; align-items:center; gap:6px; font-size:11.5px; color:#5f736f; font-weight:600; margin-bottom:8px}
+.qhead span{margin-left:auto; color:#93a5a1; font-weight:400}
+.quickrow .field{margin-bottom:8px}
+.quickrow .field label{font-size:11.5px; color:#7c8f8b; font-weight:400}
+.ibox.sm{height:38px; padding:0 8px}
+.ibox.sm input{font-size:16px}
+
+/* ---------- price block ---------- */
+.pricegrid{display:grid; grid-template-columns:1.15fr 1fr; gap:0; border-bottom:1px solid var(--line)}
+.pcell{padding:16px 18px}
+.pcell+.pcell{border-left:1px solid var(--line); background:#fcf9ff}
+.pcell .lb{font-size:12px; color:var(--muted); letter-spacing:.02em}
+.pcell .v{font-size:34px; font-weight:800; letter-spacing:-.5px; line-height:1.15; margin-top:2px; color:var(--brand); font-variant-numeric:tabular-nums}
+.pcell .v i{font-size:16px; font-weight:600; font-style:normal; color:#7a8f8b; margin-left:4px}
+.pcell .v2{font-size:26px; font-weight:800; letter-spacing:-.4px; color:#5b3fa8; font-variant-numeric:tabular-nums}
+.pcell .rmb{font-size:12px; color:var(--muted); margin-top:3px; font-variant-numeric:tabular-nums}
+.pcell .rmb b{color:var(--ink2)}
+.pcell .rnd{font-size:11.5px; margin-top:7px; color:#0d7a6e; background:#e8f7f4; border:1px solid #c9ece5; display:inline-block; padding:2px 7px; border-radius:6px}
+
+/* ---------- tables ---------- */
+table{width:100%; border-collapse:collapse; font-size:13px}
+th,td{padding:8px 10px; text-align:right; border-bottom:1px solid #eef3f1; white-space:nowrap}
+th{font-size:11.5px; font-weight:600; color:var(--muted); background:#fafcfb; border-bottom:1px solid var(--line); letter-spacing:.02em}
+th:first-child,td:first-child{text-align:left}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#fbfdfc}
+td.k{color:var(--ink2)}
+td .sub{display:block; font-size:10.5px; color:#93a5a1; font-weight:400; white-space:normal}
+tr.hl td{background:#f4fbf9; font-weight:700; color:var(--ink)}
+tr.hl td:first-child{box-shadow:inset 3px 0 0 var(--teal)}
+tr.bb td{background:#fff8e8}
+tr.bb td:first-child{box-shadow:inset 3px 0 0 #d9a93a}
+tr.ladder td{padding:10px 12px 12px; background:#fbfaf3; white-space:normal; text-align:left}
+.ladder-head{font-size:11.5px; color:#7c8f8b; margin-bottom:8px; line-height:1.6}
+.ladder-grid{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px}
+.ladder-cell{background:#fff; border:1px solid #e8e2cf; border-radius:8px; padding:6px 9px 7px; text-align:left}
+.ladder-cell .lb{display:block; font-size:10.5px; color:#9a7b1e; font-weight:600}
+.ladder-cell .p{display:block; font-size:16px; font-weight:800; color:#0e3b3a; letter-spacing:-.2px; line-height:1.3; font-variant-numeric:tabular-nums}
+.ladder-cell .r{display:block; font-size:10.5px; color:#93a5a1; font-variant-numeric:tabular-nums}
+.ladder-cell .pl{display:block; font-size:11.5px; font-weight:700; color:#0d8a7c; margin-top:3px}
+.ladder-cell .pl.neg{color:#b4462f}
+@media (max-width:720px){
+  tr.ladder td{display:table-cell!important}
+  .ladder-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+tr.pl td{background:var(--purple); font-weight:700}
+.neg{color:var(--warn)}
+.pos{color:var(--ok)}
+.tag{display:inline-block; font-size:10px; padding:1px 5px; border-radius:4px; background:#eef3f1; color:#5f736f; margin-left:5px; font-weight:400}
+.tag.b{background:#e6f6f3; color:#0d7a6e}
+
+/* ---------- params ---------- */
+details.params{margin-top:16px}
+details.params summary{cursor:pointer; list-style:none; display:flex; align-items:center; gap:8px; padding:12px 16px; font-weight:700; font-size:13.5px; background:#fbfdfc; border-bottom:1px solid transparent}
+details[open].params summary{border-bottom-color:var(--line)}
+details.params summary::-webkit-details-marker{display:none}
+details.params summary:before{content:"▸"; color:var(--teal); font-size:12px; transition:.2s}
+details[open].params summary:before{transform:rotate(90deg)}
+details.params summary span{margin-left:auto; font-weight:400; font-size:11.5px; color:var(--muted)}
+.pgrid{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px 12px; padding:14px 16px 16px}
+.pf{background:#fbfdfc; border:1px solid #e7efed; border-radius:9px; padding:7px 10px 6px}
+.pf label{display:block; font-size:11px; color:#7c8f8b; margin-bottom:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.pf input{width:100%; height:26px; border:0; border-bottom:1px solid #d3e2de; border-radius:0; background:transparent; padding:0 2px; font-family:inherit; font-size:14px; font-weight:700; text-align:right; color:var(--ink); outline:none; font-variant-numeric:tabular-nums}
+.pf input:focus{border-bottom-color:var(--teal); background:#fff}
+.pf input:disabled{border-bottom-style:dashed; color:#93a5a1; font-weight:400}
+.pfoot{display:flex; align-items:center; gap:10px; padding:0 16px 16px; flex-wrap:wrap}
+.pfoot .chk{display:flex; align-items:center; gap:6px; font-size:12.5px; color:var(--ink2)}
+.btn{border:1px solid var(--line); background:#fff; color:var(--ink2); font-family:inherit; font-size:12.5px; padding:7px 12px; border-radius:8px; cursor:pointer}
+.btn:hover{border-color:#b9cfc9; background:#f7fbfa}
+.btn.pri{background:var(--teal); border-color:var(--teal); color:#fff; font-weight:600}
+.btn.pri:hover{background:var(--teal-d); border-color:var(--teal-d)}
+
+/* ---------- sections ---------- */
+.sec{background:#fff; border-radius:14px; box-shadow:var(--shadow); border:1px solid #eaf0ee; margin-top:16px; overflow:hidden}
+.sec-h{padding:12px 16px; border-bottom:1px solid var(--line); font-weight:700; font-size:13.5px; display:flex; align-items:center; gap:8px; background:#fbfdfc}
+.sec-h span{margin-left:auto; font-size:11.5px; font-weight:400; color:var(--muted)}
+.sec-b{padding:6px 16px 14px; overflow-x:auto; -webkit-overflow-scrolling:touch}
+.formula{background:#f7fbfa; border:1px solid #e3efec; border-radius:10px; padding:12px 14px; font-size:12.5px; color:var(--ink2); line-height:1.9}
+.formula table th,.formula table td{text-align:left; border-bottom:1px solid #e2eeea; padding:7px 8px; font-size:12px; white-space:normal}
+.formula table th{background:transparent; color:#6f807c; font-size:11px}
+.formula table td b{color:#0d5f57}
+.formula code{font-family:"Consolas","SF Mono",monospace; background:#fff; border:1px solid #e3efec; padding:1px 6px; border-radius:4px; color:#0d5f57; font-size:12px}
+.src{font-size:11.5px; color:var(--muted); line-height:1.9}
+.src a{color:#0d7a6e; text-decoration:none; border-bottom:1px dotted #9ecfc7}
+.src li{margin-bottom:2px}
+ul.src{padding-left:16px; margin:6px 0 0}
+.err{background:#fdf1ee; border:1px solid #f4cfc5; color:var(--warn); padding:10px 12px; border-radius:9px; font-size:12.5px; margin:12px 16px}
+.hide{display:none!important}
+footer{text-align:center; font-size:11.5px; color:#93a5a1; padding:22px 0 6px}
+
+@media (max-width:980px){
+  .grid{grid-template-columns:1fr}
+  .pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tabs{grid-template-columns:repeat(2,1fr)}
+  h1{font-size:19px}
+  .pcell .v{font-size:30px}
+}
+.lgrid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px}
+.lgcard{border:1px solid #e6efec; border-radius:11px; overflow:hidden; background:#fff}
+.lgh{display:flex; align-items:center; gap:8px; padding:9px 12px; background:#f4faf8; border-bottom:1px solid #e6efec}
+.lgh b{font-size:13.5px}
+.lgh span{font-size:11px; color:var(--muted)}
+.lgh em{margin-left:auto; font-style:normal; font-size:10.5px; color:#0d7a6e; background:#e8f7f4; padding:1px 6px; border-radius:5px; white-space:nowrap}
+.lgtop{display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; padding:9px 12px; border-bottom:1px dashed #e6efec}
+.lgtop label{display:block; font-size:10.5px; color:var(--muted); line-height:1.6}
+.lgtop input{width:100%; border:1px solid #e6efec; border-radius:6px; height:28px; text-align:right; font-family:inherit; font-size:12.5px; font-weight:600; color:var(--ink); background:#fcfefd; padding:0 6px; outline:none; font-variant-numeric:tabular-nums}
+.lgtop input:focus{border-color:var(--teal); background:#fff}
+.lgt{width:100%; font-size:12px}
+.lgt th{font-size:10.5px; padding:5px 8px}
+.lgt td{padding:4px 8px; border-bottom:1px solid #f2f7f5}
+.lgt td input{width:92px; border:0; border-bottom:1px dashed #cfe0db; text-align:right; font-family:inherit; font-size:12.5px; font-weight:600; color:var(--ink); background:transparent; outline:none; font-variant-numeric:tabular-nums}
+.lgt td input:focus{border-bottom-color:var(--teal)}
+.lgt .nm{color:var(--ink2); white-space:normal}
+.lgt .nm small{display:block; color:#9aaba7; font-size:10px; line-height:1.5}
+.lgt tr.tot td{background:#f4fbf9; font-weight:700; border-bottom:0}
+.lgt tr.tot td:first-child{box-shadow:inset 3px 0 0 var(--teal)}
+.lgfoot{display:flex; flex-wrap:wrap; gap:10px; padding:8px 12px 10px; font-size:11.5px; color:var(--muted); background:#fbfdfc}
+.lgfoot b{color:var(--ink); font-weight:700}
+.lghint{padding:12px 16px 0; font-size:11.5px; color:#8fa09c; line-height:1.7}
+@media (max-width:980px){.lgrid{grid-template-columns:1fr}}
+@media (max-width:720px){
+  th:last-child, td:last-child{display:none}
+  table{font-size:12px}
+  th,td{padding:7px 7px}
+  .tab{padding:9px 4px; font-size:13px}
+}
+@media (max-width:520px){
+  .wrap{padding:0 12px}
+  .two{grid-template-columns:1fr}
+  .pricegrid{grid-template-columns:1fr}
+  .pcell+.pcell{border-left:0; border-top:1px solid var(--line)}
+  .stamp{display:none}
+  .pcell .v{font-size:32px}
+}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="wrap">
+    <div>
+      <div class="brandline"><i></i>跨境助手 · 四站结算单反推版</div>
+      <h1>TK 藏价计算器<span>泰国 / 越南 / 菲律宾 / 马来西亚</span></h1>
+      <div class="sub">填成本、重量、利润率、折扣率 → 直接出前台价。佣金、交易手续费、增值税/SST、其他服务费逐项独立，平台调哪项就改哪格。</div>
+    </div>
+    <div class="stamp">泰国站按表格口径<br>汇率 <b id="stampFx">—</b></div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="tabs" id="tabs"></div>
+
+  <div class="grid">
+    <!-- 左：输入 -->
+    <section class="card">
+      <div class="card-h"><span class="step">1</span>输入<span id="curTag" class="tag b">THB</span><em>只填这四项</em></div>
+      <div class="card-b">
+        <div class="field">
+          <label>成本（含包材、国内运费）<span class="u">RMB / 件</span></label>
+          <div class="ibox"><span>¥</span><input id="inCost" type="number" inputmode="decimal" min="0" step="0.01" value="30"></div>
+        </div>
+        <div class="two">
+          <div class="field">
+            <label>重量<span class="u">克</span></label>
+            <div class="ibox"><input id="inWeight" type="number" inputmode="decimal" min="1" step="1" value="410"><span class="suf">g</span></div>
+          </div>
+          <div class="field">
+            <label>利润率<span class="u">%</span></label>
+            <div class="ibox"><input id="inMargin" type="number" inputmode="decimal" min="0" max="95" step="1" value="20"><span class="suf">%</span></div>
+          </div>
+        </div>
+        <div class="field">
+          <label>折扣率<span class="u">%</span></label>
+          <div class="ibox"><input id="inDisc" type="number" inputmode="decimal" min="0" max="95" step="1" value="30"><span class="suf">%</span></div>
+        </div>
+
+        <div class="quickrow">
+          <div class="qhead">费率清单 · 逐项独立<span id="rateSum">—</span></div>
+          <div class="rgrid" id="rateList"></div>
+          <div class="feesBox">
+            <div class="feesHead">其他服务费（可增删）<button type="button" class="mini" id="btnAddFee">＋ 添加一项</button></div>
+            <div id="feeRows"></div>
+          </div>
+          <div class="rhint">平台调费率时，只改对应那一格，右边价格立刻重算。</div>
+        </div>
+
+        <div class="zonerow">
+          <b>站点分区</b>
+          <select id="inZone"></select>
+        </div>
+        <div class="note">
+          黄色格子才需要改。利润率 = 净利 ÷ <b>折后成交价</b>，不是加价率。<br>
+          达人佣金按成交价计；广告费率 = 广告花费 ÷ 成交额，没投就留 0。<br>
+           分区只影响买家承担运费与<b>免运</b>成本，不影响卖家基础物流费。<br>
+           越南站建议售价、保本价、盈亏平衡价一律 <b>向上取整到 ₫1,000</b>，成交价 = 取整后挂牌价 × (1 − 折扣率)。
+         </div>
+      </div>
+    </section>
+
+    <!-- 右：结果 -->
+    <section class="card" style="position:relative">
+      <div class="card-h"><span class="step">2</span>定价结果<em>自动生成</em></div>
+      <div class="err hide" id="errBox"></div>
+      <div class="pricegrid">
+        <div class="pcell">
+          <div class="lb">建议前台价（折扣前挂牌）</div>
+          <div class="v"><span id="outList">—</span><i id="curSym">฿</i></div>
+          <div class="rmb">折合 <b id="outListRmb">—</b> RMB</div>
+          <div class="rnd" id="outRound">—</div>
+        </div>
+        <div class="pcell">
+          <div class="lb">建议成交价（折后）</div>
+          <div class="v2"><span id="outDeal">—</span><i style="font-size:14px;color:#8c7fb5" id="curSym2">฿</i></div>
+          <div class="rmb">单件净利 <b id="outProfit">—</b> RMB · 净利率 <b id="outMargin">—</b></div>
+        </div>
+      </div>
+      <div class="sec-b" style="padding-top:0">
+        <table>
+          <thead><tr><th>项目</th><th id="thCur">金额</th><th>折合 RMB</th><th>计算口径</th></tr></thead>
+          <tbody id="resBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- 成本结构 -->
+  <section class="sec">
+    <div class="sec-h">成本与费用结构<span id="srcNote">当前站点 · 单件</span></div>
+    <div class="sec-b">
+      <table>
+        <thead><tr><th>项目</th><th id="thCur2">金额</th><th>折合 RMB</th><th>占成交价</th><th>计算口径</th></tr></thead>
+        <tbody id="costBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 折扣敏感度 -->
+  <section class="sec">
+    <div class="sec-h">折扣敏感度<span>挂牌价固定为建议前台价，看折扣对利润的影响</span></div>
+    <div class="sec-b">
+      <table>
+        <thead><tr><th>折扣率</th><th>成交价</th><th>让利额</th><th>净利 / 件</th><th>净利率</th><th>与目标差</th></tr></thead>
+        <tbody id="sensBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 四站点对比 -->
+  <section class="sec">
+    <div class="sec-h">四站点同参数对比<span>同一件货、同成本重量利润率，各站该卖多少</span></div>
+    <div class="sec-b">
+      <table>
+        <thead><tr><th>站点</th><th>币种</th><th>建议前台价</th><th>折后成交价</th><th>折合 RMB</th><th>净利 RMB</th><th>合计扣费</th></tr></thead>
+        <tbody id="cmpBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 结算台账 -->
+  <section class="sec">
+    <div class="sec-h">结算台账<span>四单真实账单 · 改任一格自动反算 · 存在本机</span></div>
+    <div class="sec-b" style="padding:14px 16px">
+      <div class="lgrid" id="ledgerWrap"></div>
+      <div class="lghint">金额为本币原值，可直接改成下个月的新账单。改成交额或任一费用，右边占比、结算金额、净利和下面的费率矩阵会同步重算。</div>
+      <div style="display:flex; gap:10px; margin-top:10px">
+        <button class="btn" id="btnLedgerReset">恢复原始账单</button>
+        <button class="btn" id="btnLedgerApply">用台账费率更新定价参数</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 费率矩阵 -->
+  <section class="sec">
+    <div class="sec-h">费率矩阵<span>各项占折后成交额，直接由上面四单算出</span></div>
+    <div class="sec-b">
+      <table>
+        <thead><tr><th>站点</th><th>合计扣费</th><th>佣金</th><th>交易手续费</th><th>增值税 / 进口税</th><th>其他服务费</th><th>商家运费</th><th>固定费</th></tr></thead>
+        <tbody id="matrixBody"></tbody>
+      </table>
+    </div>
+  </section>
+  <!-- 参数 -->
+  <section class="sec">
+    <details class="params" id="paramBox">
+      <summary>费率与物流参数（一般不用动）<span id="paramSite">泰国</span></summary>
+      <div class="pgrid" id="pgrid"></div>
+      <div class="pfoot">
+        <label class="chk"><input type="checkbox" id="freeShip"> 参加免运（买家运费由商家承担）</label>
+        <label class="chk"><input type="checkbox" id="txnShip"> 交易手续费按「成交价+买家运费」计</label>
+        <label class="chk"><input type="checkbox" id="taxShip"> 增值税按「成交价+物流费」计</label>
+        <button class="btn" id="btnReset">恢复本站默认</button>
+        <button class="btn" id="btnCopy">复制参数到其他三站</button>
+      </div>
+    </details>
+  </section>
+
+  <!-- 口径说明 -->
+  <section class="sec">
+    <div class="sec-h">计算口径与数据来源</div>
+    <div class="sec-b">
+      <div class="formula">
+        <div><b>① 成交价</b>（折后）= <code>(货值 + 跨境物流 + 平台固定费 + 退货摊销) ÷ (1 − 平台费率 − 广告费率 − 目标净利率)</code></div>
+        <div><b>② 前台价</b>（挂牌）= <code>成交价 ÷ (1 − 折扣率)</code></div>
+        <div><b>③ 跨境物流</b> = <code>起重价 + ⌈(重量 − 起重重量) ÷ 续重单位⌉ × 续重价</code></div>
+        <div><b>④ 退货摊销</b> = <code>退货率 × (货值 + 跨境物流)</code>，固定费整单退款可退，故不计入</div>
+        <div><b>⑤ 平台费率</b> = <code>平台佣金 + 交易手续费 + 其他服务费 + 附加服务费 + 增值税/进口税 + 达人佣金</code>（均按折后成交价，逐项在左侧「费率清单」单独设）</div>
+        <div><b>⑥ 广告费率</b> = <code>广告花费 ÷ 成交额</code>，按成交价同比例扣除，没投放就留 0</div>
+        <div><b>⑥-2 计费基数</b>：泰、马、菲的交易手续费按「成交价＋买家运费」计（参数面板可勾选）；增值税 / SST / 进口税按成交价计，越南因基数取「客户付款」，有平台折扣时实际税负会略低</div>
+        <div><b>⑦ 后台价 / 前台价</b>：后台价 = <code>成交价 ÷ (1 − 折扣率)</code>，是填进卖家后台的挂牌价；前台价 = <code>成交价</code>，是买家折后实付的钱。两者只差一个折扣率。</div>
+        <div><b>⑧ 盈亏平衡（保本挂牌）</b> = <code>(货值+物流+固定费+退货摊销) ÷ (1 − 平台费率 − 广告费率)</code>，此时净利为 0；算出来的就是<code>前台价（保本挂牌）</code>（买家折后实付），再 ÷ (1 − 折扣率) 得<code>后台价（保本挂牌）</code>（后台要填的挂牌价）。</div>
+        <div><b>⑨ 保本价（利润 ¥1–2，按折后价）</b> = <code>(货值+物流+固定费+退货摊销 + 1~2 × 汇率) ÷ (1 − 平台费率 − 广告费率)</code>，直接得出<code>折后价</code>区间（下限利润 ¥1、上限 ¥2），再 ÷ (1 − 折扣率) 换算成后台挂牌价，台账里挂牌只作参考。</div>
+        <div><b>⑪ 折上折</b> = <code>折后价 × 98% / 95% / 90% / 88%</code>，平台费与利润按新价格逐项重算，用于大促、秒杀、达人专属价前先看底线。</div>
+        <div><b>⑩ 取整</b>：<code>挂牌取整</code>把建议前台价按各站步长向上取整（泰 5 ฿ / 菲 5 ₱ / 马 0.1 RM）；<b>越南的建议售价、保本价、盈亏平衡价一律向上取整到 ₫1,000</b>，成交价由取整后的挂牌价 × (1 − 折扣率) 得出，保证「挂牌 × 折扣 = 成交」对得上。</div>
+      </div>
+            <div class="formula" style="background:#f2f9f7;border-color:#cfe7e1">
+        <div><b>四站费率反推结果</b>（四份结算单共 71 笔成交订单逐笔验算；费率均为「占折后成交额」）</div>
+        <table style="margin-top:8px">
+          <thead><tr><th>站点</th><th>平台佣金</th><th>交易手续费</th><th>增值税 / SST / 进口税</th><th>其他服务费</th><th>固定费 / 单</th><th>合计</th></tr></thead>
+          <tbody>
+            <tr><td>泰国</td><td><b>9.26%</b></td><td>3.21%<span class="sub">基数含买家运费</span></td><td>进口关税＋增值税 <b>13.47%</b></td><td>电商增长服务费 5.56%</td><td>—<span class="sub">本期未收</span></td><td><b>31.50%</b></td></tr>
+            <tr><td>越南</td><td><b>11.50%</b></td><td>6.00%</td><td>增值税 <b>9.09%</b><span class="sub">＝客户付款 ÷ 11</span></td><td>超级优惠券 5.00%</td><td>₫3,000</td><td><b>31.59%</b></td></tr>
+            <tr><td>马来</td><td><b>12.42%</b><span class="sub">11/22 起，此前 10.80%</span></td><td>3.78%<span class="sub">基数含买家运费</span></td><td>SST <b>9.09%</b><span class="sub">＝成交额 ÷ 11</span></td><td>—</td><td>—<span class="sub">本期未收</span></td><td><b>25.29%</b></td></tr>
+            <tr><td>菲律宾</td><td><b>7.30%</b></td><td>2.24%<span class="sub">基数含买家运费</span></td><td>—</td><td>物流 5.50% / 成长 1.50% / 超级券 5.00%</td><td>—<span class="sub">本期未收</span></td><td><b>21.54%</b></td></tr>
+          </tbody>
+        </table>
+        <div style="margin-top:9px;color:#4f6b66">三个最容易算错的地方：① 泰、马、菲的<b>交易手续费基数是「成交额＋买家运费」</b>，直接乘成交额会少算；② 越、马的税是<b>含税价倒算</b>（÷11），不是乘 8% 或 10%；③ 越南增值税的基数是<b>客户付款</b>（平台补贴后金额），不是成交额。</div>
+      </div>
+      <div class="formula" style="margin-top:10px;background:#f4f8ff;border-color:#cfdff5">
+        <div><b>逐笔验算记录</b>（结算日期 2026-11-01 ~ 11-24）</div>
+        <div>· 泰国 18 单：佣金 9.258%–9.267%（18/18）｜手续费 3.209%–3.213%（16/18，2 单含退款按净额重算）｜进口税 13.461%–13.474%（18/18）｜增长费 5.550%–5.561%（18/18）</div>
+        <div>· 越南 4 单：佣金 11.500%–11.502%｜手续费 5.999%–6.000%｜增值税＝客户付款÷11（9.089%–9.091%）｜超级券 5.000%｜订单处理费 3,000/单</div>
+        <div>· 马来 16 单：佣金 11/22 起 12.42%、11/14 及以前 10.80%（同一 SKU 前后差异，属平台调价）｜手续费 3.78%（14/16，另 2 单 4.87% 待核）｜SST 9.07%–9.12%</div>
+        <div>· 菲律宾 33 单：佣金 7.294%–7.303%｜手续费 2.24%（31/33，其余含退款）｜物流服务费 5.50%｜成长服务费 11/18 起 1.50%（此前 1.00%）｜超级券 5.00%（此前 4.00%）</div>
+        <div>· 恒等式校验：总费用 ＝ 各项合计（71/71 笔偏差 0）；结算金额 ＝ 成交额＋总费用（71/71 笔偏差 0）</div>
+        <div style="margin-top:6px;color:#31527d">本期综合扣费率（含商家运费、不含成本）：泰国 35.07% ｜ 越南 36.20% ｜ 马来 34.15% ｜ 菲律宾 37.87%。</div>
+      </div>
+      <ul class="src" style="margin-top:12px">
+        <li><b>数据源：泰国 18 单 / 越南 4 单 / 马来 16 单 / 菲律宾 33 单，共 71 笔成交订单</b>（结算日期 2026-11-01 ~ 11-24）。佣金、手续费、税、服务费均由「该项金额 ÷ 折后成交额」反算，并逐笔验证：总费用＝各项合计、结算金额＝成交额＋总费用，71 笔全部 0 偏差。</li>
+        <li>固定费：本期泰国、马来、菲律宾均未扣固定费；越南按单收 ₫3,000。官方另有 1.07 THB / 0.54 MYR / ₱5 的固定费规则，若后续开始收取，在「费率清单」里填上即可。</li>
+        <li>类目取值：四站均为水彩文具。菲律宾 Office Stationery &amp; Supplies / Marketplace <b>7.30%</b>（Mall 8.40%，佣金含 VAT）；马来 11/22 起 <b>12.42%</b>（此前 10.80%）；泰国 <b>9.26%</b>；越南 <b>11.50%</b>（官方注明佣金已含 VN 税，提供税号核验后只收不含税部分）。</li>
+        <li>物流：按你提供的价卡（泰 0.40/10g、越 500/10g、马 0.06＋0.08/10g、菲 5.00＋4.50/10g）；马来另加本地派送 1.60。账单里的「实际运费」已含 6% SST，平台运费减免另计。</li>
+        <li>汇率：泰国 5.56（你的表）；越南 / 马来 / 菲律宾取 Wise 中间价 2026-11-23（3,871 VND / 0.6168 MYR / 9.574 PHP），<b>建议换成你们的记账汇率</b>。</li>
+        <li>未计入：联盟佣金（结算台账里单列，不计入定价）、平台补贴与优惠券、买家自付运费、广告费、越南企业所得税代扣（Decree 252/2026，暂未实际扣款）。</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>参数保存在本机浏览器 · 换电脑需重新填一次费率 · 计算结果为定价参考，最终以平台账单为准</footer>
+</main>
+
+<script>
+/* ============================================================
+   TK 藏价计算器 · 四站点
+   费率默认值口径：2026-11（官方学习中心 + 官方订单费用说明）
+   汇率：Wise 中间价 2026-11-23
+   ============================================================ */
+const SITES = {
+  TH: {
+    name: '泰国', cur: 'THB', sym: '฿', dec: 2, step: 5, fx: 5.56,
+    def: { comm: 9.26, txn: 3.21, fees: [{n:'电商增长服务费', r:5.56}], tax: 13.47, aff: 9, ads: 0, ret: 3, fixed: 0, txnShip: 1, taxShip: 0, local: 0,
+           baseW: 10, baseP: 0.40, stepW: 10, stepP: 0.40 },
+    zones: [ {n:'Zone A｜曼谷及周边', fee:23}, {n:'Zone B｜外府', fee:36}, {n:'Zone C｜偏远', fee:79} ],
+    ch: 'Standard'
+  },
+  VN: {
+    name: '越南', cur: 'VND', sym: '₫', dec: 0, step: 1000, intOnly: true, roundPrimary: true, fx: 3871,
+    def: { comm: 11.50, txn: 6.00, fees: [{n:'超级优惠券服务费', r:5.00}], tax: 9.09, aff: 0, ads: 0, ret: 3, fixed: 3000, txnShip: 0, taxShip: 0, local: 0,
+           baseW: 10, baseP: 500, stepW: 10, stepP: 500 },
+    zones: [ {n:'Zone A｜河内·胡志明', fee:15000}, {n:'Zone B｜岘港·芹苴', fee:17000},
+             {n:'Zone C｜其他省份', fee:17000}, {n:'Zone D｜偏远', fee:30000} ],
+    ch: 'Economy'
+  },
+  PH: {
+    name: '菲律宾', cur: 'PHP', sym: '₱', dec: 0, step: 5, fx: 9.574,
+    def: { comm: 7.30, txn: 2.24, fees: [{n:'物流服务费', r:5.50},{n:'商家成长服务费', r:1.50},{n:'超级优惠券服务费', r:5.00}], tax: 0, aff: 0, ads: 0, ret: 3, fixed: 0, txnShip: 1, taxShip: 0, local: 0,
+           baseW: 10, baseP: 5.00, stepW: 10, stepP: 4.50 },
+    zones: [ {n:'马尼拉', fee:40}, {n:'其他区', fee:60} ],
+    ch: 'Standard'
+  },
+  MY: {
+    name: '马来西亚', cur: 'MYR', sym: 'RM', dec: 2, step: 0.1, fx: 0.6168,
+    def: { comm: 12.42, txn: 3.78, fees: [], tax: 9.09, aff: 0, ads: 0, ret: 3, fixed: 0, txnShip: 1, taxShip: 0, local: 1.60,
+           baseW: 30, baseP: 0.06, stepW: 10, stepP: 0.08 },
+    zones: [ {n:'西马', fee:4.90}, {n:'东马', fee:10.00} ],
+    ch: 'Standard'
+  }
+};
+const ORDER = ['TH','VN','PH','MY'];
+const STORE = 'tk_tibet_calc_v4';
+
+/* ---------- state ---------- */
+let state = {
+  site: 'TH',
+  inputs: { cost: 30, weight: 410, margin: 20, disc: 30 },
+  params: {},          // site -> fees
+  freeShip: {},        // site -> bool
+  zone: {}             // site -> index
+};
+ORDER.forEach(k=>{
+  state.params[k] = Object.assign({fx: SITES[k].fx}, SITES[k].def);
+  state.freeShip[k] = false;
+  state.zone[k] = 0;
+});
+(function load(){
+  try{
+    const raw = localStorage.getItem(STORE);
+    if(!raw) return;
+    const s = JSON.parse(raw);
+    if(s.inputs) Object.assign(state.inputs, s.inputs);
+    if(s.site && SITES[s.site]) state.site = s.site;
+    ORDER.forEach(k=>{
+      if(s.params && s.params[k]) Object.assign(state.params[k], s.params[k]);
+      if(s.freeShip && typeof s.freeShip[k]==='boolean') state.freeShip[k]=s.freeShip[k];
+      if(s.zone && Number.isInteger(s.zone[k])) state.zone[k]=s.zone[k];
+    });
+  }catch(e){}
+})();
+function save(){
+  try{ localStorage.setItem(STORE, JSON.stringify({inputs:state.inputs, site:state.site, params:state.params, freeShip:state.freeShip, zone:state.zone})); }catch(e){}
+}
+
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+function fmt(n, dec){
+  if(n===null || n===undefined || !isFinite(n)) return '—';
+  if(Math.abs(n) < Math.pow(10,-dec)/2) n = 0;
+  return n.toLocaleString('en-US',{minimumFractionDigits:dec, maximumFractionDigits:dec});
+}
+function pct(n,dec){ return (n*100).toFixed(dec===undefined?2:dec) + '%'; }
+function curFmt(n){ const s=SITES[state.site]; return s.sym + fmt(n, s.dec); }
+
+/* ---------- core model ---------- */
+function compute(siteKey, over){
+  over = over || {};
+  const S = SITES[siteKey];
+  const p = state.params[siteKey];
+  const inp = state.inputs;
+  const cost = num(inp.cost), weight = num(inp.weight), margin = num(inp.margin), disc = num(inp.disc);
+  const zi = over.zone !== undefined ? over.zone : state.zone[siteKey];
+  const zone = S.zones[Math.min(Math.max(zi,0), S.zones.length-1)];
+  const fs = over.freeShip !== undefined ? over.freeShip : state.freeShip[siteKey];
+
+  const costLocal = cost * p.fx;
+  const steps = Math.ceil(Math.max(0, weight - p.baseW) / Math.max(p.stepW, 0.0001));
+  const shipBase = p.baseP + steps * p.stepP;
+  const shipTotal = shipBase + (p.local||0) + (fs ? zone.fee : 0);
+  const fixed = p.fixed;
+  const retRate = p.ret/100;
+  const returnLoss = retRate * (costLocal + shipTotal);
+  const feeRate = (p.fees || []).reduce((s,f)=>s + (+f.r || 0), 0);
+  const csum = (p.comm + p.txn + feeRate + (p.tax||0) + p.aff) / 100;
+  const ar = (p.ads || 0) / 100;
+  const m = margin/100, d = disc/100;
+
+  const extraBase = (p.txnShip ? zone.fee : 0) * p.txn/100 + (p.taxShip ? shipTotal : 0) * (p.tax||0)/100;
+  const denom = 1 - csum - ar - m;
+  const base = costLocal + shipTotal + fixed + returnLoss;
+
+  const out = {costLocal, steps, shipBase, shipTotal, fixed, returnLoss, csum, ar, base, extraBase, zone, fs,
+               costPct:0, commAmt:0, txnAmt:0, otherAmt:0, affAmt:0, deal:0, list:0,
+               feeTotal:0, profit:0, marginReal:0, multiple:0, breakevenDeal:0, breakevenList:0,
+               maxDisc:0, buyerPay:0, listRound:0, profitRound:0, marginRound:0, error:null};
+
+  if(!(cost>0) || !(weight>0)) { out.error = '请填写有效的成本与重量'; return out; }
+  if(d >= 1) { out.error = '折扣率必须小于 100%'; return out; }
+  if(denom <= 0.001) { out.error = '平台费率 ' + (csum*100).toFixed(2) + '% + 净利率 ' + margin.toFixed(1) + '% ≥ 100%，这个组合无法出价，请下调利润率。'; return out; }
+
+  const deal0 = (base + extraBase) / denom;
+  const list0 = deal0 / (1 - d);
+  /* roundPrimary 站点（越南）：挂牌价先向上取整到步长（₫1,000），再按折扣率倒推成交价，保证全表同一口径 */
+  const list = S.roundPrimary ? Math.ceil(list0 / S.step) * S.step : list0;
+  const deal = S.roundPrimary ? list * (1 - d) : deal0;
+  out.deal = deal; out.list = list;
+  out.deal0 = deal0; out.list0 = list0;
+  out.commAmt = deal * p.comm/100;
+  out.txnAmt  = (deal + (p.txnShip ? zone.fee : 0)) * p.txn/100;
+  out.feeLines = (p.fees || []).map(f=>({n:f.n, r:+f.r||0, amt: deal * (+f.r||0)/100}));
+  out.taxAmt  = (deal + (p.taxShip ? shipTotal : 0)) * (p.tax||0)/100;
+  out.affAmt  = deal * p.aff/100;
+  out.adsAmt  = deal * ar;
+  out.feeTotal = out.commAmt + out.txnAmt + out.taxAmt + out.affAmt + fixed + out.feeLines.reduce((s,f)=>s+f.amt,0);
+  out.allFee = out.feeTotal + out.adsAmt;
+  out.profit = deal - out.allFee - (costLocal + shipTotal + returnLoss);
+  out.marginReal = deal > 0 ? out.profit / deal : 0;
+  out.multiple = costLocal > 0 ? list / costLocal : 0;
+  const beDen = 1 - csum - ar;
+  const up = v => S.roundPrimary ? Math.ceil(v / S.step) * S.step : v;
+  const beDeal0 = (base + extraBase) / beDen;
+  const beList0 = beDeal0 / (1 - d);
+  /* 保本价：利润锁定 ¥1 ~ ¥2（换算成本币后 + 进分子），先得成交价，再折成后台挂牌价 */
+  const bpDealLo0 = (base + extraBase + 1 * p.fx) / beDen;
+  const bpDealHi0 = (base + extraBase + 2 * p.fx) / beDen;
+  out.bpListLo = up(bpDealLo0 / (1 - d));
+  out.bpListHi = up(bpDealHi0 / (1 - d));
+  out.bpDealLo = S.roundPrimary ? out.bpListLo * (1 - d) : bpDealLo0;
+  out.bpDealHi = S.roundPrimary ? out.bpListHi * (1 - d) : bpDealHi0;
+  out.breakevenList = up(beList0);
+  out.breakevenDeal = S.roundPrimary ? out.breakevenList * (1 - d) : beDeal0;
+  out.maxDisc = list > 0 ? Math.max(0, 1 - out.breakevenDeal / list) : 0;
+  out.buyerPay = deal + (fs ? 0 : zone.fee);
+  out.costPct = deal > 0 ? out.allFee / deal : 0;
+
+  /* 折上折：以折后成交价为基准再打 98 / 95 / 90 / 88 折，平台费按新价格重算 */
+  out.ladder = [[0.98,'98折'],[0.95,'95折'],[0.90,'9折'],[0.88,'88折']].map(([k,lb])=>{
+    const px = deal * k;
+    const prof = px - px*(csum+ar) - extraBase - fixed - (costLocal + shipTotal + returnLoss);
+    return {k, lb, price: px, profit: prof, margin: px > 0 ? prof / px : 0};
+  });
+
+  out.listRound = Math.ceil(list / S.step) * S.step;
+  const dealRound = out.listRound * (1 - d);
+  out.profitRound = dealRound - dealRound*(csum+ar) - extraBase - fixed - (costLocal + shipTotal + returnLoss);
+  out.marginRound = out.listRound > 0 ? out.profitRound / dealRound : 0;
+  return out;
+}
+function num(v){ const n = parseFloat(String(v).replace(/,/g,'')); return isFinite(n) ? n : 0; }
+/* 越南等「只收整数」站点：价格一律向上取整到 1 个本币单位 */
+function rz(siteKey, v){
+  if(!isFinite(v)) return v;
+  return SITES[siteKey].intOnly ? Math.ceil(v) : v;
+}
+
+/* ---------- render: tabs / zones ---------- */
+function renderTabs(){
+  $('tabs').innerHTML = ORDER.map(k=>{
+    const s = SITES[k];
+    return `<button class="tab ${k===state.site?'on':''}" data-site="${k}">
+      <span>${s.name}</span><small>${s.cur} · ${s.ch}</small></button>`;
+  }).join('');
+  $('tabs').querySelectorAll('.tab').forEach(b=>{
+    b.onclick = ()=>{ state.site = b.dataset.site; save(); renderAll(); };
+  });
+}
+function renderZones(){
+  const S = SITES[state.site];
+  const sel = $('inZone');
+  sel.innerHTML = S.zones.map((z,i)=>`<option value="${i}" ${i===state.zone[state.site]?'selected':''}>${z.n}（买家付 ${S.sym}${fmt(z.fee,S.dec)}）</option>`).join('');
+  sel.onchange = ()=>{ state.zone[state.site] = parseInt(sel.value,10); save(); renderAll(); };
+}
+
+/* ---------- render: params ---------- */
+const PFIELDS = [
+  {k:'ret',   l:'退货率 %', d:2, step:0.5},
+  {k:'fx',    l:'汇率 1 RMB = ? 本币', d:4, step:0.0001},
+  {k:'local', l:'本地派送费 / 单', d:2, step:0.1},
+  {k:'baseW', l:'起重重量 g', d:0, step:1},
+  {k:'baseP', l:'起重价', d:2, step:0.01},
+  {k:'stepW', l:'续重单位 g', d:0, step:1},
+  {k:'stepP', l:'续重价 / 单位', d:2, step:0.01}
+];
+function renderParams(){
+  const p = state.params[state.site];
+  const S = SITES[state.site];
+  $('paramSite').textContent = S.name + ' · ' + S.cur;
+  $('pgrid').innerHTML = PFIELDS.map(f=>`
+    <div class="pf"><label>${f.l}</label>
+      <input type="number" inputmode="decimal" step="${f.step}" data-k="${f.k}" value="${p[f.k]}">
+    </div>`).join('') + `
+    <div class="pf"><label>买家运费（所选分区）</label>
+      <input type="number" disabled value="${S.zones[state.zone[state.site]].fee}">
+    </div>`;
+  $('pgrid').querySelectorAll('input[data-k]').forEach(el=>{
+    el.oninput = ()=>{
+      const v = parseFloat(el.value);
+      if(isFinite(v)) { state.params[state.site][el.dataset.k] = v; save(); renderResults(); }
+    };
+  });
+  $('freeShip').checked = state.freeShip[state.site];
+  $('freeShip').onchange = ()=>{ state.freeShip[state.site] = $('freeShip').checked; save(); renderResults(); };
+  [['txnShip','txnShip'],['taxShip','taxShip']].forEach(([id,k])=>{
+    $(id).checked = !!state.params[state.site][k];
+    $(id).onchange = ()=>{ state.params[state.site][k] = $(id).checked ? 1 : 0; save(); renderResults(); };
+  });
+}
+
+/* ---------- 费率清单 ---------- */
+const TAX_NAME = {'泰国':'进口关税+增值税','越南':'增值税 VAT','马来西亚':'SST 销售服务税','菲律宾':'增值税/进口税'};
+const RATE_ROWS = [
+  {k:'comm',  l:'平台佣金',      u:'%'},
+  {k:'txn',   l:'交易手续费',    u:'%'},
+  {k:'tax',   l:(s)=> TAX_NAME[SITES[s].name] || '增值税/进口税', u:'%'},
+  {k:'fixed', l:'固定费 / 单',   u:'cur'},
+  {k:'aff',   l:'达人佣金',      u:'%'},
+  {k:'ads',   l:'广告费率',      u:'%'}
+];
+function renderRates(){
+  const S = SITES[state.site], p = state.params[state.site];
+  $('rateList').innerHTML = RATE_ROWS.map(r=>{
+    const lbl = typeof r.l === 'function' ? r.l(state.site) : r.l;
+    const unit = r.u === 'cur' ? S.cur : '%';
+    const val = p[r.k] === undefined ? 0 : p[r.k];
+    return '<div class="pf"><label>' + lbl + '（' + unit + '）</label>' +
+      '<input type="number" inputmode="decimal" step="0.01" data-k="' + r.k + '" value="' + val + '"></div>';
+  }).join('');
+  $('rateList').querySelectorAll('input').forEach(el=>{
+    el.oninput = ()=>{
+      const v = parseFloat(el.value);
+      if(isFinite(v)){ state.params[state.site][el.dataset.k] = v; save(); renderResults(); updateRateSum(); }
+    };
+  });
+  renderFeeRows();
+  updateRateSum();
+}
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
+function renderFeeRows(){
+  const p = state.params[state.site];
+  if(!p.fees) p.fees = [];
+  const box = $('feeRows'); if(!box) return;
+  box.innerHTML = p.fees.map((f,i)=>
+    '<div class="frow">' +
+      '<input class="fname" type="text" data-i="' + i + '" value="' + esc(f.n) + '" placeholder="费用名称">' +
+      '<input class="frate" type="number" step="0.01" data-i="' + i + '" value="' + f.r + '">' +
+      '<span>%</span><button type="button" class="fdel" data-i="' + i + '" title="删除">×</button>' +
+    '</div>').join('') || '<div class="fempty">暂无其他服务费</div>';
+  box.querySelectorAll('.fname').forEach(el=>{
+    el.oninput = ()=>{ state.params[state.site].fees[+el.dataset.i].n = el.value; save(); renderResults(); };
+  });
+  box.querySelectorAll('.frate').forEach(el=>{
+    el.oninput = ()=>{ const v = parseFloat(el.value); if(isFinite(v)){ state.params[state.site].fees[+el.dataset.i].r = v; save(); renderResults(); updateRateSum(); } };
+  });
+  box.querySelectorAll('.fdel').forEach(el=>{
+    el.onclick = ()=>{ state.params[state.site].fees.splice(+el.dataset.i,1); save(); renderRates(); renderResults(); };
+  });
+}
+function updateRateSum(){
+  const p = state.params[state.site], S = SITES[state.site];
+  const feeRate = (p.fees || []).reduce((s,f)=>s + (+f.r || 0), 0);
+  const total = p.comm + p.txn + feeRate + (p.tax||0) + p.aff + p.ads;
+  $('rateSum').textContent = '合计 ' + total.toFixed(2) + '%' + ((p.fixed||0) > 0 ? ' ＋ 固定 ' + S.sym + fmt(p.fixed, S.dec) : '');
+}
+
+/* ---------- render: results ---------- */
+function renderResults(){
+  const S = SITES[state.site];
+  const p = state.params[state.site];
+  const r = compute(state.site);
+
+  $('curSym').textContent = S.sym;
+  $('curSym2').textContent = S.sym;
+  $('curTag').textContent = S.cur;
+  $('thCur').textContent = '金额 ' + S.cur;
+  $('thCur2').textContent = '金额 ' + S.cur;
+  $('srcNote').textContent = S.name + ' · ' + S.ch + ' · ' + S.zones[state.zone[state.site]].n;
+  $('stampFx').textContent = '1 ¥ = ' + fmt(p.fx, p.fx>=100?0:4) + ' ' + S.cur;
+
+  const err = $('errBox');
+  if(r.error){
+    err.textContent = r.error; err.classList.remove('hide');
+    ['outList','outDeal'].forEach(id=>$(id).textContent='—');
+    $('outListRmb').textContent='—'; $('outProfit').textContent='—';
+    $('outMargin').textContent='—'; $('outRound').textContent='—';
+    $('resBody').innerHTML=''; $('costBody').innerHTML=''; $('sensBody').innerHTML='';
+    renderCompare();
+    return;
+  }
+  err.classList.add('hide');
+
+  $('outList').textContent = fmt(r.list, S.dec);
+  $('outListRmb').textContent = fmt(r.list / p.fx, 2);
+  $('outDeal').textContent = fmt(r.deal, S.dec);
+  $('outProfit').textContent = fmt(r.profit / p.fx, 2);
+  $('outMargin').textContent = pct(r.marginReal, 1);
+  const roundHead = S.roundPrimary
+      ? '已向上取整到 ' + S.sym + fmt(S.step, 0)
+      : '挂牌取整 ' + S.sym + fmt(r.listRound, S.dec);
+  $('outRound').textContent = roundHead +
+      '（净利率 ' + pct(r.marginRound,1) + '，净利 ¥' + fmt(r.profitRound/p.fx,2) + '）';
+
+  const rows = [
+    {k:'建议前台价（折扣前）', v:r.list, t:'money', cls:'hl', note:'成交价 ÷ (1 − 折扣率)，即填进卖家后台的挂牌价'},
+    {k:'建议成交价（折后）', v:r.deal, t:'money', cls:'pl', note:'买家实际支付给平台的价格'},
+    {k:'单件净利润', v:r.profit, t:'money', note:'成交价 − 平台费 − 卖家成本'},
+    {k:'保本价（利润 ¥1–2，折后）', t:'bp', cls:'bb',
+     note:'折后成交价区间：下限利润 ¥1、上限 ¥2（已按 ' + fmt(num(state.inputs.disc),0) + '% 折扣率折成后台挂牌）'},
+    {k:'折上折（折后价再打折）', t:'ladder', note:''},
+    {k:'净利率（占成交价）', v:r.marginReal, t:'margin', note:'目标值，反推等于输入利润率（挂牌取整后会略高）'},
+    {k:'成本加成倍数', v:r.multiple, t:'mult', note:'前台价 ÷ 货值'},
+    {k:'平台费用合计', v:r.feeTotal, t:'money', note:'佣金 + 手续费 + 其他费 + 进口税 + 达人佣金 + 固定费'},
+    {k:'广告费', v:r.adsAmt, t:'money', note:'广告费率 × 成交价'},
+    {k:'总扣费占成交价', v:r.costPct, t:'pct', note:'平台费 + 广告费，不含物流'},
+    {k:'后台价（保本挂牌）', v:r.breakevenList, t:'money', note:'净利归零时，卖家后台要填的挂牌价'},
+    {k:'前台价（保本挂牌）', v:r.breakevenDeal, t:'money', note:'净利归零（盈亏平衡）的保本挂牌 × (1 − 折扣率)，即买家折后实付'},
+    {k:'最大可承受折扣率', v:r.maxDisc, t:'pct', note:'折扣超过它就开始亏'},
+    {k:'买家实付（含运费）', v:r.buyerPay, t:'money', note:'成交价 + 买家承担运费'}
+  ];
+  $('resBody').innerHTML = rows.map(o=>{
+    if(o.t === 'bp'){
+      const dlo = rz(state.site, r.bpDealLo), dhi = rz(state.site, r.bpDealHi);
+      const llo = rz(state.site, r.bpListLo), lhi = rz(state.site, r.bpListHi);
+      return `<tr class="bb"><td class="k">${o.k}</td>
+        <td class="num">${S.sym}${fmt(dlo,S.dec)} – ${fmt(dhi,S.dec)}</td>
+        <td class="num">¥${fmt(dlo/p.fx,2)} – ${fmt(dhi/p.fx,2)}</td>
+        <td style="text-align:left;color:#8fa09c;font-size:11.5px;white-space:normal">${o.note}
+          <b style="color:#9a7b1e">利润 ¥1–2 的挂牌 ${S.sym}${fmt(llo,S.dec)} – ${S.sym}${fmt(lhi,S.dec)}</b></td></tr>`;
+    }
+    if(o.t === 'ladder'){
+      const cells = r.ladder.map(x=>{
+        const neg = x.profit < 0;
+        return `<div class="ladder-cell">
+          <span class="lb">${x.lb}</span>
+          <span class="p">${S.sym}${fmt(x.price,S.dec)}</span>
+          <span class="r">¥${fmt(x.price/p.fx,2)}</span>
+          <span class="pl${neg?' neg':''}">净利 ¥${fmt(x.profit/p.fx,2)} · ${pct(x.margin,1)}</span>
+        </div>`;
+      }).join('');
+      return `<tr class="ladder"><td colspan="4">
+        <div class="ladder-head">折上折：以折后价 ${S.sym}${fmt(r.deal,S.dec)}（¥${fmt(r.deal/p.fx,2)}）为基准再打折，平台费与利润按新价格重算</div>
+        <div class="ladder-grid">${cells}</div></td></tr>`;
+    }
+    let vTxt;
+    if(o.t==='pct') vTxt = pct(o.v,2);
+    else if(o.t==='mult') vTxt = fmt(o.v,1) + 'x';
+    else if(o.t==='margin') vTxt = pct(o.v,1);
+    else vTxt = fmt(rz(state.site, o.v), S.dec);
+    return `<tr class="${o.cls||''}"><td class="k">${o.k}</td><td class="num">${vTxt}</td>
+      <td class="num">${['pct','mult','margin'].indexOf(o.t)>=0?'—':'¥'+fmt(rz(state.site,o.v)/p.fx,2)}</td>
+      <td style="text-align:left;color:#8fa09c;font-size:11.5px;white-space:normal">${o.note}</td></tr>`;
+  }).join('');
+
+  const costRows = [
+    ['商品成本（货值）', r.costLocal, '成本 × 汇率'],
+    ['跨境物流（商家承担）', r.shipTotal, '起重 ' + fmt(p.baseP,S.dec) + ' + ' + r.steps + ' × ' + fmt(p.stepP,S.dec) + ((p.local||0)>0 ? ' + 本地派送 ' + fmt(p.local,S.dec) : '') + (r.fs?' + 免运补贴':'')],
+    ['平台佣金', r.commAmt, p.comm + '% × 成交价'],
+    ['交易手续费', r.txnAmt, p.txn + '% × 成交价'],
+    ...r.feeLines.map(f=>[f.n, f.amt, f.r + '% × 成交价']),
+    [TAX_NAME[S.name] || '增值税/进口税', r.taxAmt, (p.tax||0) + '% × 成交价'],
+    ['达人佣金', r.affAmt, p.aff + '% × 成交价'],
+    ['广告费', r.adsAmt, p.ads + '% × 成交价'],
+    ['平台固定费', r.fixed, S.name + ' 按单收取'],
+    ['退货摊销', r.returnLoss, '退货率 ' + p.ret + '% ×（货值+物流）']
+  ];
+  $('costBody').innerHTML = costRows.map(([k,v,note])=>{
+    const pctv = r.deal>0 ? v/r.deal : 0;
+    return `<tr><td class="k">${k}</td><td class="num">${fmt(v,S.dec)}</td>
+      <td class="num" style="color:#7c8f8b">¥${fmt(v/p.fx,2)}</td>
+      <td class="num">${pct(pctv,1)}</td>
+      <td style="text-align:left;color:#8fa09c;font-size:11.5px;white-space:normal">${note}</td></tr>`;
+  }).join('') + `
+    <tr class="hl"><td>合计成本</td><td class="num">${fmt(r.deal - r.profit,S.dec)}</td>
+      <td class="num">¥${fmt((r.deal-r.profit)/p.fx,2)}</td>
+      <td class="num">${pct((r.deal-r.profit)/r.deal,1)}</td>
+      <td style="text-align:left;color:#8fa09c;font-size:11.5px">含平台费与运费</td></tr>
+    <tr class="hl"><td>成交价</td><td class="num">${fmt(r.deal,S.dec)}</td>
+      <td class="num">¥${fmt(r.deal/p.fx,2)}</td><td class="num">100.0%</td>
+      <td style="text-align:left;color:#8fa09c;font-size:11.5px">= 合计成本 + 净利润</td></tr>
+    <tr class="pl"><td>净利润</td><td class="num">${fmt(r.profit,S.dec)}</td>
+      <td class="num">¥${fmt(r.profit/p.fx,2)}</td>
+      <td class="num">${pct(r.marginReal,1)}</td>
+      <td style="text-align:left;color:#8c7fb5;font-size:11.5px">目标净利率 ${fmt(num(state.inputs.margin),1)}%</td></tr>`;
+
+  renderSens(r);
+  renderCompare();
+}
+
+function renderSens(r){
+  const S = SITES[state.site], p = state.params[state.site];
+  const d0 = num(state.inputs.disc);
+  let ds = [d0-10, d0-5, d0, d0+5, d0+10].map(x=>Math.max(0, Math.min(90, x)));
+  ds = [...new Set(ds)].sort((a,b)=>a-b);
+  $('sensBody').innerHTML = ds.map(d=>{
+    const list = r.list;
+    const deal = list * (1 - d/100);
+    const profit = deal - deal*(r.csum + r.ar) - p.fixed - (r.costLocal + r.shipTotal + r.returnLoss);
+    const mg = deal>0 ? profit/deal : 0;
+    const gap = (mg*100 - num(state.inputs.margin));
+    const cur = d===d0;
+    return `<tr class="${cur?'hl':''}"><td class="k">${d.toFixed(0)}%${cur?' <span class="tag b">当前</span>':''}</td>
+      <td class="num">${S.sym}${fmt(deal,S.dec)}</td>
+      <td class="num">${S.sym}${fmt(list-deal,S.dec)}</td>
+      <td class="num">¥${fmt(profit/p.fx,2)}</td>
+      <td class="num">${pct(mg,1)}</td>
+      <td class="num ${gap<-0.05?'neg':(gap>0.05?'pos':'')}">${gap>0?'+':''}${gap.toFixed(1)}pp</td></tr>`;
+  }).join('');
+}
+
+function renderCompare(){
+  $('cmpBody').innerHTML = ORDER.map(k=>{
+    const S = SITES[k];
+    const c = compute(k);
+    if(c.error) return `<tr><td class="k">${S.name}</td><td colspan="6" style="text-align:left;color:#b4462f">${c.error}</td></tr>`;
+    return `<tr><td class="k">${S.name}<span class="tag">${S.ch}</span></td><td>${S.cur}</td>
+      <td class="num"><b>${S.sym}${fmt(c.list,S.dec)}</b></td>
+      <td class="num">${S.sym}${fmt(c.deal,S.dec)}</td>
+      <td class="num">¥${fmt(c.list/state.params[k].fx,2)}</td>
+      <td class="num">¥${fmt(c.profit/state.params[k].fx,2)}</td>
+      <td class="num">${pct(c.csum + c.ar,2)}</td></tr>`;
+  }).join('');
+}
+
+/* ---------- wire ---------- */
+function renderAll(){
+  renderTabs(); renderZones(); renderParams(); renderRates(); renderResults();
+}
+$('btnReset').onclick = ()=>{
+  state.params[state.site] = Object.assign({fx: SITES[state.site].fx}, SITES[state.site].def);
+  state.freeShip[state.site] = false;
+  state.zone[state.site] = 0;
+  save(); renderZones(); renderParams(); renderRates(); renderResults();
+  flash($('btnReset'), '已恢复默认');
+};
+$('btnCopy').onclick = ()=>{
+  const p = state.params[state.site];
+  const keys = ['comm','txn','other','aff','ret'];
+  ORDER.filter(k=>k!==state.site).forEach(k=>{
+    keys.forEach(f=> state.params[k][f] = p[f]);
+  });
+  save(); renderParams(); renderResults();
+  flash($('btnCopy'), '已同步到其他三站');
+};
+function flash(btn, txt){
+  const old = btn.textContent;
+  btn.textContent = txt;
+  setTimeout(()=>{ btn.textContent = old; }, 1400);
+}
+
+/* inputs initial sync (correct keys) */
+(function initInputs(){
+  const map = {inCost:'cost', inWeight:'weight', inMargin:'margin', inDisc:'disc'};
+  Object.keys(map).forEach(id=>{ $(id).value = state.inputs[map[id]]; });
+  Object.keys(map).forEach(id=>{
+    const key = map[id];
+    $(id).oninput = ()=>{ state.inputs[key] = num($(id).value); save(); renderResults(); };
+  });
+})();
+
+/* ================= 结算台账（四单实测） ================= */
+const LEDGER_KEY = 'tk_ledger_v3';
+const LEDGER_SEED = [
+  { site:'TH', deal:397, pre:610, cost:0, weight:345, bs:0, tag:'11/22 · 含达人',
+    lines:[
+      {k:'txn',  n:'交易手续费',            v:12.74},
+      {k:'comm', n:'TikTok Shop 佣金费',    v:36.76},
+      {k:'ship', n:'商家运费',              v:14.00, note:'实际 50.00 − 平台减免 36.00'},
+      {k:'tax',  n:'进口关税和增值税',      v:53.45},
+      {k:'other',n:'电商增长服务费',        v:22.06},
+      {k:'aff',  n:'联盟佣金',              v:12.60}
+    ]},
+  { site:'VN', deal:170600, pre:243600, cost:0, weight:39, bs:0, tag:'11/20 · Economy',
+    lines:[
+      {k:'txn',  n:'交易手续费',            v:10236},
+      {k:'comm', n:'TikTok Shop 佣金费',    v:19619},
+      {k:'ship', n:'商家运费',              v:2000, note:'实际 19,000 − 平台减免 17,000'},
+      {k:'tax',  n:'增值税',                v:14579},
+      {k:'other',n:'超级优惠券服务费',      v:8530},
+      {k:'fixed',n:'订单处理手续费',        v:3000}
+    ]},
+  { site:'MY', deal:20.25, pre:28.93, cost:0, weight:110, bs:0, tag:'11/24 · Standard',
+    lines:[
+      {k:'txn',  n:'交易手续费',            v:0.77},
+      {k:'comm', n:'TikTok Shop 佣金费',    v:2.52},
+      {k:'ship', n:'商家运费',              v:0.99, note:'实际 5.19 ＋ 国际段 0.70 − 减免 4.90'},
+      {k:'tax',  n:'SST',                   v:1.84}
+    ]},
+  { site:'PH', deal:224, pre:320, cost:0, weight:39, bs:0, tag:'11/24 · 含超级券',
+    lines:[
+      {k:'txn',  n:'交易手续费',            v:5.02},
+      {k:'comm', n:'TikTok Shop 佣金费',    v:16.35},
+      {k:'ship', n:'商家运费',              v:18.50, note:'实际 78.50 − 平台减免 60.00'},
+      {k:'other',n:'物流服务费',            v:12.32},
+      {k:'other2',n:'商家成长服务费',       v:3.36},
+      {k:'other',n:'超级优惠券服务费',      v:11.20}
+    ]}
+];
+let ledger = (function(){
+  try{
+    const s = JSON.parse(localStorage.getItem(LEDGER_KEY));
+    if(Array.isArray(s) && s.length === LEDGER_SEED.length) return s;
+  }catch(e){}
+  return JSON.parse(JSON.stringify(LEDGER_SEED));
+})();
+function saveLedger(){ try{ localStorage.setItem(LEDGER_KEY, JSON.stringify(ledger)); }catch(e){} }
+
+function renderLedger(){
+  $('ledgerWrap').innerHTML = ledger.map((o,i)=>{
+    const S = SITES[o.site];
+    const rows = o.lines.map((l,j)=>`
+      <tr>
+        <td class="nm">${l.n}${l.note ? '<small>'+l.note+'</small>' : ''}</td>
+        <td class="num"><input type="number" step="0.01" data-i="${i}" data-j="${j}" value="${l.v}"></td>
+        <td class="num" id="lp${i}_${j}" style="color:#7c8f8b">—</td>
+      </tr>`).join('');
+    return `<div class="lgcard">
+      <div class="lgh"><b>${S.name}</b><span>${S.cur} · ${o.weight}g · 成本 ¥${o.cost}</span><em>${o.tag||''}</em></div>
+      <div class="lgtop">
+        <label>折后成交额<input type="number" step="0.01" data-i="${i}" data-f="deal" value="${o.deal}"></label>
+        <label>折前金额<input type="number" step="0.01" data-i="${i}" data-f="pre" value="${o.pre}"></label>
+        <label>成本 ¥<input type="number" step="0.01" data-i="${i}" data-f="cost" value="${o.cost}"></label>
+      </div>
+      <table class="lgt">
+        <thead><tr><th>费用项</th><th style="text-align:right">金额</th><th style="text-align:right">占比</th></tr></thead>
+        <tbody>${rows}
+          <tr class="tot"><td>结算金额</td><td id="lgSettle${i}">—</td><td id="lgSettleP${i}">—</td></tr>
+        </tbody>
+      </table>
+      <div class="lgfoot">
+        <span>总扣费 <b id="lgFee${i}">—</b></span>
+        <span>净利 <b id="lgProfit${i}">—</b></span>
+        <span>净利率 <b id="lgMargin${i}">—</b></span>
+      </div>
+    </div>`;
+  }).join('');
+  $('ledgerWrap').querySelectorAll('input').forEach(el=>{
+    el.oninput = ()=>{
+      const i = +el.dataset.i, v = parseFloat(el.value) || 0;
+      if(el.dataset.f) ledger[i][el.dataset.f] = v;
+      else ledger[i].lines[+el.dataset.j].v = v;
+      saveLedger(); updateLedger();
+    };
+  });
+  updateLedger();
+}
+
+function updateLedger(){
+  ledger.forEach((o,i)=>{
+    const S = SITES[o.site], fx = S.fx;
+    const total = o.lines.reduce((s,l)=>s+l.v,0);
+    const settle = o.deal - total;
+    o.lines.forEach((l,j)=>{
+      const el = $('lp'+i+'_'+j);
+      if(el) el.textContent = o.deal ? (l.v/o.deal*100).toFixed(2)+'%' : '—';
+    });
+    $('lgSettle'+i).textContent = S.sym + fmt(settle, S.dec);
+    $('lgSettleP'+i).textContent = o.deal ? (settle/o.deal*100).toFixed(1)+'%' : '—';
+    $('lgFee'+i).textContent = S.sym + fmt(total, S.dec) + '（' + (o.deal ? (total/o.deal*100).toFixed(2) : '—') + '%）';
+    if(o.cost > 0){
+      const profit = settle - o.cost*fx;
+      $('lgProfit'+i).textContent = '¥' + fmt(profit/fx, 2);
+      $('lgMargin'+i).textContent = o.deal ? (profit/o.deal*100).toFixed(1)+'%' : '—';
+    } else {
+      $('lgProfit'+i).textContent = '成本待填';
+      $('lgMargin'+i).textContent = '—';
+    }
+  });
+  renderMatrix();
+}
+
+function renderMatrix(){
+  $('matrixBody').innerHTML = ledger.map(o=>{
+    const S = SITES[o.site], by = {};
+    o.lines.forEach(l=>{ by[l.k] = (by[l.k]||0) + l.v; });
+    const total = o.lines.reduce((s,l)=>s+l.v,0);
+    const p = k => o.deal ? ((by[k]||0)/o.deal*100) : 0;
+    const pOth = o.deal ? (((by.other||0)+(by.other2||0))/o.deal*100) : 0;
+    return `<tr>
+      <td class="k">${S.name}<span class="tag">${S.cur}</span></td>
+      <td class="num"><b>${(total/o.deal*100).toFixed(2)}%</b></td>
+      <td class="num">${p('comm').toFixed(2)}%</td>
+      <td class="num">${p('txn').toFixed(2)}%</td>
+      <td class="num">${p('tax').toFixed(2)}%</td>
+      <td class="num">${pOth.toFixed(2)}%</td>
+      <td class="num">${p('ship').toFixed(2)}%</td>
+      <td class="num">${p('fixed').toFixed(2)}%</td>
+    </tr>`;
+  }).join('') + `<tr><td colspan="8" style="text-align:left;color:#8fa09c;font-size:11px;white-space:normal;padding-top:10px">
+      注：① 商家运费按「实付运费 − 买家支付」结算；② 台账四张单分别取自各家 11 月结算单的代表订单，菲律宾为 11/24 单（含佣金 7.30% 与超级优惠券 5.00%）；③ 矩阵占比是「该项 ÷ 该单折后成交额」，与左侧名义费率的差异来自计费基数——泰、马、菲交易手续费按「成交价＋买家运费」计（泰 3.42% 对 3.21%），越南增值税按「客户付款」计，该单有平台折扣，故 8.55% 低于名义 9.09%。</td></tr>`;
+}
+
+function applyLedgerRates(){
+  ledger.forEach(o=>{
+    const p = state.params[o.site], by = {};
+    o.lines.forEach(l=>{ by[l.k] = (by[l.k]||0) + l.v; });
+    const shipAmt = by.ship || 0;
+    if(by.comm)  p.comm  = +(by.comm / o.deal * 100).toFixed(2);
+    if(by.txn)   p.txn   = +((p.txnShip ? by.txn/(o.deal + (o.bs||0)) : by.txn/o.deal) * 100).toFixed(2);
+    if(by.tax)   p.tax   = +((p.taxShip ? by.tax/(o.deal + shipAmt) : by.tax/o.deal) * 100).toFixed(2);
+    const oth = o.lines.filter(l=>l.k==='other'||l.k==='other2');
+    if(oth.length) p.fees = oth.map(l=>({n:l.n, r:+(l.v/o.deal*100).toFixed(2)}));
+    if(by.fixed) p.fixed = by.fixed;
+  });
+  save(); renderParams(); renderRates(); renderResults();
+  flash($('btnLedgerApply'), '已按账单更新四站参数');
+}
+
+$('btnAddFee').onclick = ()=>{
+  const p = state.params[state.site];
+  p.fees = p.fees || [];
+  p.fees.push({n:'新费用项', r:0});
+  save(); renderRates(); renderResults();
+};
+$('btnLedgerReset').onclick = ()=>{
+  ledger = JSON.parse(JSON.stringify(LEDGER_SEED)); saveLedger(); renderLedger();
+  flash($('btnLedgerReset'), '已恢复');
+};
+$('btnLedgerApply').onclick = applyLedgerRates;
+renderLedger();
+renderAll();
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
